@@ -80,6 +80,10 @@ const EVALS = [
     tags:[['t-melee','Melee'],['t-faction','Drukhari']],
     matchup:'Incubi+Archon · Incubi+Lady Malys · Wyches+Lelith · Incubi+Drazhar — Skysplinter + Exhibition',
     desc:'Four melee bricks, one army, both detachments. Empower, Lance, Tormentors, Lethal Hits, Drazhar native Devastating — which deletes what.' },
+  { file:'mutilator-damage-matrix.html', name:'Mutilators', glow:'rgba(181,124,240,0.45)',
+    tags:[['t-melee','Melee'],['t-faction','Chaos Space Marines']],
+    matchup:'Clawed sweeps · Rending strikes · Thunderous blows — 3 models, 165pts, Warpstrike Champions',
+    desc:'One weapon, three mutually exclusive profiles — which to swing per target. Dark Pact auto-picks Lethal vs Sustained; Crushing Charge adds 3 flat mortal wounds. Includes a W1 light-screen column, because that is the job.' },
 ];
 document.getElementById('count').textContent = EVALS.length + ' comparison' + (EVALS.length>1?'s':'') + ' available';
 document.getElementById('grid').innerHTML = EVALS.map(e=>`

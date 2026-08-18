@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mutilator Damage Matrix</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;500;600;700&family=Spline+Sans+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0a0e0c; --ink:#e8f4ee; --ink-dim:#8ba89a; --ink-faint:#5a6f63;
+  --glass:rgba(18,28,23,0.62); --glass-2:rgba(24,36,30,0.55);
+  --edge:rgba(120,210,160,0.14); --edge-2:rgba(120,210,160,0.28);
+  --accent:#54d6a0; --accent-glow:rgba(84,214,160,0.42);
+  --best:#6fe0b0; --best-glow:rgba(111,224,176,0.35);
+  --warn:#e8a23c; --A:#54d6a0; --B:#b57cf0; --C:#e8a23c; --D:#5cb8e8;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Chakra Petch',sans-serif;background:var(--bg);color:var(--ink);min-height:100vh;line-height:1.45;
+  background-image:
+    radial-gradient(900px 600px at 10% -5%, rgba(84,214,160,0.10), transparent 60%),
+    radial-gradient(800px 700px at 92% 0%, rgba(181,124,240,0.09), transparent 55%),
+    radial-gradient(700px 600px at 60% 115%, rgba(232,162,60,0.07), transparent 60%);
+  background-attachment:fixed;}
+.wrap{max-width:1240px;margin:0 auto;padding:34px 22px 90px}
+header{margin-bottom:20px}
+.eyebrow{font-size:12px;letter-spacing:.42em;text-transform:uppercase;color:var(--accent);font-weight:600;margin-bottom:8px;display:flex;align-items:center;gap:10px}
+.eyebrow::before{content:"";width:34px;height:1px;background:linear-gradient(90deg,var(--accent),transparent)}
+h1{font-size:clamp(28px,5vw,44px);font-weight:700;letter-spacing:.01em;line-height:1.02;text-transform:uppercase}
+.sub{color:var(--ink-dim);font-size:13.5px;margin-top:10px;max-width:860px}
+.sub b{color:var(--accent);font-weight:600}
+.panel{background:var(--glass);backdrop-filter:blur(16px) saturate(120%);-webkit-backdrop-filter:blur(16px) saturate(120%);
+  border:1px solid var(--edge);border-radius:16px;box-shadow:0 18px 50px -22px rgba(0,0,0,.8), inset 0 1px 0 rgba(255,255,255,.04);}
+.section-label{font-size:11px;letter-spacing:.28em;text-transform:uppercase;color:var(--ink-faint);font-weight:600;margin:0 0 14px}
+.ctl-group{padding:18px;margin-bottom:22px}
+.ctl-head{display:flex;align-items:center;gap:9px;margin-bottom:15px}
+.ctl-dot{width:9px;height:9px;border-radius:2px;transform:rotate(45deg);flex:none;background:var(--accent);box-shadow:0 0 12px var(--accent-glow)}
+.ctl-title{font-weight:600;font-size:14px;letter-spacing:.06em;text-transform:uppercase}
+.ctl-sub{font-size:11px;color:var(--ink-faint)}
+.tgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+@media(max-width:980px){.tgrid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:560px){.tgrid{grid-template-columns:1fr}}
+.tog{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 11px;border-radius:10px;cursor:pointer;transition:background .16s;user-select:none;border:1px solid var(--edge)}
+.tog:hover{background:rgba(84,214,160,.06);border-color:var(--edge-2)}
+.tog .lbl{font-size:12.5px;color:var(--ink);font-weight:500}
+.tog .lbl small{display:block;font-size:10px;color:var(--ink-faint);font-weight:400;margin-top:1px}
+.tog .lbl em{font-style:normal;font-size:9px;letter-spacing:.08em;text-transform:uppercase;padding:1px 5px;border-radius:4px;margin-left:4px}
+.em-ab{background:rgba(84,214,160,.16);color:var(--A)} .em-c{background:rgba(232,162,60,.16);color:var(--C)} .em-all{background:rgba(139,168,154,.18);color:var(--ink-dim)} .em-d{background:rgba(92,184,232,.16);color:var(--D)}
+.switch{position:relative;width:38px;height:21px;border-radius:20px;background:rgba(120,160,140,.18);border:1px solid var(--edge-2);flex:none;transition:all .2s}
+.switch::after{content:"";position:absolute;top:2px;left:2px;width:15px;height:15px;border-radius:50%;background:var(--ink-dim);transition:all .2s}
+.tog.on .switch{background:linear-gradient(120deg,var(--accent),#2ea878);border-color:var(--accent);box-shadow:0 0 14px var(--accent-glow)}
+.tog.on .switch::after{left:19px;background:#fff}
+.tog.on .lbl{color:#fff}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.tab{position:relative;flex:1;min-width:140px;padding:14px 16px;border-radius:13px;cursor:pointer;background:var(--glass-2);border:1px solid var(--edge);transition:all .18s}
+.tab:hover{border-color:var(--edge-2);box-shadow:0 0 22px -6px var(--accent-glow);transform:translateY(-1px)}
+.tab.active{border-color:var(--accent);box-shadow:0 0 26px -4px var(--accent-glow);background:rgba(26,40,33,.7)}
+.tab .t-name{font-weight:600;font-size:15px;letter-spacing:.04em;text-transform:uppercase}
+.tab .t-stat{font-family:'Spline Sans Mono';font-size:11px;color:var(--ink-dim);margin-top:3px}
+.tab.active .t-name{color:var(--accent)}
+.dnote{font-size:11.5px;color:var(--warn);margin:0 2px 14px;min-height:14px;line-height:1.5}
+.summary{display:grid;grid-template-columns:repeat(3,1fr);gap:13px;margin-bottom:8px}
+.pstat{font-family:'Spline Sans Mono';font-size:10.5px;color:var(--ink-faint);letter-spacing:.03em;margin-top:5px}
+@media(max-width:980px){.summary{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:560px){.summary{grid-template-columns:1fr}}
+.scard{padding:18px;border-radius:14px;background:var(--glass);border:1px solid var(--edge);position:relative;transition:all .18s;overflow:hidden}
+.scard:hover{transform:translateY(-2px)}
+.scard .vchip{font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;font-weight:700;padding:3px 9px;border-radius:5px;display:inline-block;margin-bottom:6px}
+.scard.va .vchip{background:rgba(84,214,160,.14);color:var(--A);border:1px solid rgba(84,214,160,.3)}
+.scard.vb .vchip{background:rgba(181,124,240,.14);color:var(--B);border:1px solid rgba(181,124,240,.3)}
+.scard.vc .vchip{background:rgba(232,162,60,.14);color:var(--C);border:1px solid rgba(232,162,60,.3)}
+.scard.vd .vchip{background:rgba(92,184,232,.14);color:var(--D);border:1px solid rgba(92,184,232,.3)}
+.scard .det{font-size:10px;color:var(--ink-faint);letter-spacing:.05em;text-transform:uppercase;margin-bottom:4px}
+.scard .big{font-family:'Spline Sans Mono';font-weight:700;font-size:36px;line-height:1;margin:4px 0 2px;color:#fff}
+.scard .unit{font-size:11.5px;color:var(--ink-dim)}
+.scard .mode{font-family:'Spline Sans Mono';font-size:10px;color:var(--ink-faint);margin-top:8px}
+.scard.winner{border-color:var(--best);box-shadow:0 0 30px -6px var(--best-glow)}
+.scard.winner::after{content:"▲ TOP";position:absolute;top:14px;right:14px;font-size:9px;letter-spacing:.12em;color:var(--best);font-weight:700}
+.scard.winner .big{color:var(--best)}
+.scard .meter{height:4px;border-radius:3px;background:rgba(255,255,255,.07);margin-top:12px;overflow:hidden}
+.scard .meter i{display:block;height:100%;border-radius:3px;background:linear-gradient(90deg,var(--accent),var(--C));transition:width .4s}
+.bd-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:16px}
+@media(max-width:980px){.bd-grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:560px){.bd-grid{grid-template-columns:1fr}}
+.bd{padding:15px 15px 9px}
+.bd-title{display:flex;align-items:baseline;gap:8px;margin-bottom:2px}
+.bd-title .v{font-weight:700;font-size:15px;letter-spacing:.03em;text-transform:uppercase}
+.bd .v.va{color:var(--A)} .bd .v.vb{color:var(--B)} .bd .v.vc{color:var(--C)} .bd .v.vd{color:var(--D)}
+.bd-title .vd{font-size:10.5px;color:var(--ink-faint)}
+.bd-hint{font-size:10px;color:var(--ink-faint);margin:2px 0 4px}
+.levers{display:flex;flex-wrap:wrap;gap:6px;margin:9px 0 2px}
+.lever{display:inline-flex;align-items:center;gap:7px;padding:5px 9px 5px 7px;border-radius:9px;cursor:pointer;background:var(--glass-2);border:1px solid var(--edge);transition:all .15s;user-select:none}
+.lever:hover{border-color:var(--edge-2);transform:translateY(-1px);box-shadow:0 0 16px -6px var(--accent-glow)}
+.lever .lvbox{width:13px;height:13px;border-radius:4px;border:1.5px solid var(--edge-2);flex:none;position:relative;transition:all .15s}
+.lever.on .lvbox{background:linear-gradient(120deg,var(--accent),#2ea878);border-color:var(--accent)}
+.lever.on .lvbox::after{content:"✓";position:absolute;top:-4px;left:1px;font-size:11px;color:#fff;font-weight:700}
+.lever .lvtxt{font-size:11px;font-weight:500;color:var(--ink-dim);line-height:1.18}
+.lever .lvtxt small{display:block;font-size:9px;color:var(--ink-faint);font-weight:400;margin-top:1px;letter-spacing:.01em}
+.lever.on .lvtxt{color:#fff}
+table{width:100%;border-collapse:collapse;margin-top:6px}
+th{font-size:9.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-faint);font-weight:600;text-align:right;padding:6px 6px;border-bottom:1px solid var(--edge)}
+th.l{text-align:left}
+td{padding:8px 6px;font-size:12.5px;border-bottom:1px solid rgba(120,210,160,.07)}
+td.l{text-align:left;color:var(--ink-dim);font-weight:500}
+td.num{text-align:right;font-family:'Spline Sans Mono';font-weight:500;color:var(--ink)}
+.wbox{display:inline-block;width:14px;height:14px;border-radius:4px;border:1.5px solid var(--edge-2);margin-right:8px;vertical-align:-2px;cursor:pointer;transition:all .15s;position:relative}
+.wbox:hover{border-color:var(--accent);box-shadow:0 0 8px var(--accent-glow)}
+.wbox.on{background:linear-gradient(120deg,var(--accent),#2ea878);border-color:var(--accent)}
+.wbox.on::after{content:"✓";position:absolute;top:-3px;left:1px;font-size:11px;color:#fff;font-weight:700}
+tr.woff td{opacity:.34} tr.woff td.l{text-decoration:line-through} tr.woff .wbox{opacity:1}
+tr.total td{border-top:1px solid var(--edge-2);border-bottom:none;padding-top:10px}
+tr.total td.l{color:#fff;font-weight:700;letter-spacing:.03em;text-transform:uppercase;font-size:11.5px}
+tr.total td.num{font-weight:700;font-size:15px;color:#fff}
+td .tag{font-family:'Chakra Petch';font-size:8.5px;font-weight:600;letter-spacing:.04em;color:var(--ink-faint);display:block;margin-top:1px}
+details.notes{margin-top:24px}
+details.notes summary{cursor:pointer;padding:16px 18px;font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--ink-dim);font-weight:600;list-style:none}
+details.notes summary::-webkit-details-marker{display:none}
+details.notes summary::before{content:"⊕ ";color:var(--accent)} details.notes[open] summary::before{content:"⊖ "}
+.notes-body{padding:4px 22px 22px;font-size:12.5px;color:var(--ink-dim);line-height:1.7}
+.notes-body b{color:var(--ink)} .notes-body code{font-family:'Spline Sans Mono';font-size:11.5px;background:rgba(84,214,160,.1);padding:1px 6px;border-radius:4px;color:var(--accent)}
+.notes-body ul{margin:8px 0 8px 4px;list-style:none} .notes-body li{padding:3px 0 3px 18px;position:relative}
+.notes-body li::before{content:"▸";position:absolute;left:0;color:var(--accent)}
+.flag{color:var(--warn)}
+.foot{margin-top:30px;text-align:center;font-size:11px;color:var(--ink-faint);letter-spacing:.05em}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="eyebrow">Chaos Space Marines · Mutilators · Warpstrike Champions</div>
+  <h1>Mutilator Damage Matrix</h1>
+  <p class="sub"><b>3 Mutilators, 165pts.</b> M5" T7 Sv2+ 5++ W5 OC2 · 15 wounds · Deep Strike · WS3+. Their <b>Fleshmetal weapons</b> have three <b class="flag">mutually exclusive</b> profiles — you pick ONE per fight, so the three columns are the same unit swinging three different ways. Read across to see which profile to choose against what. Infantry = models killed (overkill wasted); vehicles = wounds dealt.</p>
+</header>
+
+<div class="panel ctl-group">
+  <div class="ctl-head"><span class="ctl-dot"></span><div><div class="ctl-title">Battlefield conditions</div><div class="ctl-sub">army-wide · each unit's own abilities are in its build card below</div></div></div>
+  <div class="tgrid">
+    <div class="tog" data-t="darkpact"><div class="lbl">Dark Pact made <em class="em-all">all</em><small>Lethal Hits or Sustained 1 — auto-picks whichever is better vs this target</small></div><div class="switch"></div></div>
+    <div class="tog" data-t="charged"><div class="lbl">Charged this turn <em class="em-all">all</em><small>Crushing Charge: 3D6, each 4+ → D3 mortal wounds (bypasses saves)</small></div><div class="switch"></div></div>
+    <div class="tog" data-t="cover"><div class="lbl">Target in Cover <em class="em-all">all</em><small>−1 hit · ranged only → no effect (melee)</small></div><div class="switch"></div></div>
+  </div>
+</div>
+
+<div class="tabs" id="tabs"></div>
+<div class="dnote" id="dnote"></div>
+<div class="section-label">Damage · <span id="tgt-name"></span></div>
+<div class="summary" id="summary"></div>
+<div class="bd-grid" id="breakdown"></div>
+
+<details class="notes panel">
+  <summary>Modelling &amp; assumptions — read before trusting a number</summary>
+  <div class="notes-body">
+    <ul>
+      <li><b class="flag">The three profiles are ONE weapon, not three.</b> The datasheet lists <code>Fleshmetal weapons</code> with three profiles — clawed sweeps, rending strikes, thunderous blows — so a Mutilator picks <b>one per fight</b>. The three columns are the same 3 models swinging three different ways. <b>Never add the columns together.</b></li>
+      <li><b>Dark Pacts</b> is the only offensive buff these models have. On being selected to fight, take a Leadership test, then pick <b>[LETHAL HITS]</b> or <b>[SUSTAINED HITS 1]</b>. The tool auto-picks whichever is better against the target you're viewing and says which on the card. <b class="flag">The risk is not in the math:</b> Ld 6+ means the test fails ~28% of the time and the unit eats D3 mortal wounds (~0.56 self-inflicted wounds per pact, averaged). Baked into nothing — decide for yourself whether to pact into a target you'd kill anyway.</li>
+      <li><b>Crushing Charge</b> — on a Charge move, roll 1D6 per model in Engagement Range; each 4+ deals <b>D3 mortal wounds</b>. 3 models → 3 dice → <b>3.0 expected mortal wounds</b>, shown as its own <code>⬡ Crushing Charge</code> row. Mortals bypass saves and invulns, so the value is identical against all four targets — which makes it a much bigger share of output against the tough ones. It also re-rolls charge rolls (mobility, no damage). Requires that you <b>charged</b> and that models reached Engagement Range; toggle it off for a follow-up round of combat.</li>
+      <li><b>Audited and excluded — neither detachment buffs these attacks at all.</b> <b>Warpstrike Champions:</b> Portal of Spite (+2 charge) and Warp Flicker (advance and still charge) are mobility; Warp-Tainted is an objective trick; <b>Empyric Dislocation</b> and <b>Armour of Corruption</b> are defensive; Siegebreaker Strike is <b>ranged only</b>. <b>Devotees of Destruction:</b> Rain of Ruin and all three stratagems (Ruination's Bounty, Undying Hatred, Snare of Fire) are gated on <b>HAVOCS/OBLITERATORS</b> — a Mutilator unit qualifies for none of them. So the Devotees detachment contributes <b>nothing</b> to this unit.</li>
+      <li><b>Enhancements can't reach them either.</b> <b>Tzagulla</b> (25pts, +1 Attacks/Strength/AP, and +1 Damage on the turn it arrives from Reserves) would be excellent here, but core <code>25.04</code> restricts enhancements to <b>CHARACTER</b> units unless tagged 'Upgrade', and Mutilators contain no character. Same for Eye of the Warp and Akshur's Binding Runes.</li>
+      <li><b class="flag">A fifth target was added: Light screen (T3 · 5+ · W1 · ×10).</b> The four standard targets are Marines / Terminators / Vehicle / Heavy Tank, and <b>none of them is W1</b> — which completely hides this unit's real job. Against the standard four, <b>clawed sweeps never wins</b>; against W1 chaff it wins by a wide margin and is the correct profile. Since the reason to field these models is arriving behind the enemy line and clearing a light screen off a home objective, the screen column is the one to read first. Representative numbers against other chaff (charged, Dark Pact on): <b>20 Cultists</b> T3/6+ → sweeps 15.5 vs rending 11.3; <b>20 Boyz</b> T5/6+ → sweeps 13.0 vs rending 9.7; <b>20 Gaunts</b> T4/5+ → sweeps 13.0 vs rending 11.3.</li>
+      <li><b>Overkill is wasted on infantry</b> — kills are capped at the 10-model unit and computed per-model, so a D3 or D6+2 profile is punished against W2 Marines. Vehicle columns show raw expected wounds with a <b>ONE-ROUNDS</b> flag at ≥ W. Thunderous blows are D6+2 (avg 5.5); the model-kill conversion rounds that to 6 damage per swing.</li>
+      <li><b>Hit and wound modifiers cap at ±1</b>; re-rolls stack on top. <b>Cover</b> is a ranged-only −1 to hit in 11e, so the toggle is inert here — it's kept for consistency with the other matrices.</li>
+      <li><b>Delivery is not modelled and matters.</b> All three models have <b>Deep Strike</b>, so they arrive anywhere &gt;8" horizontally from enemy units (their DZ is legal from BR3), and Warp Portals can bounce them back to Reserves at the end of your opponent's turn. At <b>M5"</b> they have no other mobility — everything here assumes you got into Engagement Range.</li>
+      <li><b>Source of every number:</b> profiles verbatim from <code>wahapedia-11e/Datasheets_wargear.csv</code> id <code>000004206</code> (11e native export, upstream 2026-08-11); points from <code>bsdata-mfm</code> v1.2 first-unit tier (<b>165 for 3 models</b>, 175 for a 3rd+ unit); legality from <code>Source.csv</code> <code>000000012</code> = CSM Faction Pack, edition 11, v1.1. <code>Datasheets_options.csv</code> for this unit reads <b>"None"</b> — there is no loadout decision to make.</li>
+    </ul>
+    </ul>
+  </div>
+</details>
+
+<div class="foot">Mutilators WS3+ · T7 · 2+/5++ · 15 wounds · 165pts · live recompute on every change</div>
+</div>
+
+<script>
+/* ═══ EDIT ZONE — Mutilators (CSM) ═══ */
+/* Profiles verbatim from ~/40k-points-db/wahapedia-11e/Datasheets_wargear.csv, datasheet_id 000004206
+   (11e native export, upstream 2026-08-11). No keywords on any profile. Points: bsdata-mfm v1.2,
+   first-unit tier = 165 for 3 models (175 for a 3rd+ unit). Legality: Source.csv 000000012 =
+   CSM Faction Pack, edition 11, v1.1.
+   Datasheets_options.csv for this unit reads "None" — there is no loadout choice to make. */
+const LOADOUTS = {
+  A:{desc:'Clawed sweeps',    sub:'A6 · S6 · AP−2 · D1',      weapons:[
+    {name:'Fleshmetal — clawed sweeps ×3 models',    baseA:18, skill:3, melee:true, S:6,  ap:-2, avgD:1,   flatD:1}]},
+  B:{desc:'Rending strikes',  sub:'A4 · S9 · AP−3 · D3',      weapons:[
+    {name:'Fleshmetal — rending strikes ×3 models',  baseA:12, skill:3, melee:true, S:9,  ap:-3, avgD:3,   flatD:3}]},
+  C:{desc:'Thunderous blows', sub:'A2 · S12 · AP−4 · D D6+2', weapons:[
+    {name:'Fleshmetal — thunderous blows ×3 models', baseA:6,  skill:3, melee:true, S:12, ap:-4, avgD:5.5, variable:true}]},
+};
+const TARGETS = [
+  // ⭐ 'screen' is a 5th target ADDED to the skill's standard 4, because clearing a light W1 screen is
+  // this unit's actual job (the enemy-home grab) and none of the standard 4 is W1 — which hides the fact
+  // that clawed sweeps is the correct profile there and loses on every one of the standard four.
+  {key:'screen',  name:'Light screen',T:3,  save:5, inv:null, W:1,  models:10, type:'inf', stat:'T3 · 5+ · W1 · ×10'},
+  {key:'marines', name:'Marines',     T:4,  save:3, inv:null, W:2,  models:10, type:'inf', stat:'T4 · 3+ · W2 · ×10'},
+  {key:'terms',   name:'Terminators', T:5,  save:2, inv:4,    W:3,  models:10, type:'inf', stat:'T5 · 2+/4++ · W3 · ×10'},
+  {key:'veh',     name:'Vehicle',     T:11, save:3, inv:5,    W:14, models:1,  type:'veh', stat:'T11 · 3+/5++ · W14'},
+  {key:'tank',    name:'Heavy Tank',  T:12, save:2, inv:4,    W:20, models:1,  type:'veh', stat:'T12 · 2+/4++ · W20'},
+];
+const S = {target:'screen', darkpact:true, charged:true, cover:false,
+  wpn:{A:[true], B:[true], C:[true]}};
+const BUILD_LEVERS = {};
+/* ═══ END EDIT ZONE — validated engine below ═══ */
+
+const clamp=(v,lo,hi)=>Math.max(lo,Math.min(hi,v));
+function woundNeed(Sx,T){ if(Sx>=2*T)return 2; if(Sx>T)return 3; if(Sx===T)return 4; if(Sx*2<=T)return 6; return 5; }
+function calcWeapon(w, tgt, o){
+  let A = w.baseA + (w.blast ? Math.floor(tgt.models/5) : 0);
+  const coverPen = (o.cover && !w.melee) ? 1 : 0;
+  const netHit = clamp((o.warp?1:0)-(o.bracketed?1:0)-coverPen,-1,1);
+  const need = clamp((w.skill||3)-netHit,2,6);
+  let pHit=(7-need)/6;
+  const critThr=o.crit5?5:6;
+  let pCrit=Math.min((7-critThr)/6,pHit);
+  if(o.rrh||w.rrHit){const pf=1-pHit;pHit+=pf*pHit;pCrit+=pf*pCrit;}
+  const critHits=A*pCrit, normHits=A*pHit-critHits;
+  const netW=clamp((o.plus1w?1:0),-1,1);
+  let wneed=clamp(woundNeed(w.S+(o.plusS||0),tgt.T)-netW,2,6);
+  let critWThr=6;
+  if(w.antiInf && tgt.type==='inf'){ wneed=Math.min(wneed,w.antiInf); critWThr=w.antiInf; }
+  let pW=(7-wneed)/6, pCW=(7-critWThr)/6;
+  const wrr = (w.tl||w.rrWound) ? 'all' : o.woundRR;
+  if(wrr==='one'){pW+=(1/6)*pW;pCW+=(1/6)*pCW;} else if(wrr==='all'){const pf=1-pW;pW+=pf*pW;pCW+=pf*pCW;}
+  pW=Math.min(pW,1);pCW=Math.min(pCW,pW);
+  const ap=w.ap-(o.plus1ap?1:0);
+  let best=tgt.inv?Math.min(tgt.save-ap,tgt.inv):tgt.save-ap; best=Math.max(best,2);
+  const pSave=best<=6?(7-best)/6:0, pFail=1-pSave;
+  const dev = !!w.dev || !!(o.devVsInf && tgt.type==='inf');
+  const normalW=dev?(pW-pCW):pW, critW=dev?pCW:0, ED=w.avgD;
+  const susX=Math.max(w.natSus||0,o.pactSus?1:0), lethal=!!o.pactLeth;
+  let su=0,mo=0; const rollers=normHits+critHits*susX;
+  su+=rollers*normalW*pFail; mo+=rollers*critW;
+  const rollDmg=normalW*pFail*ED+critW*ED, lethalDmg=pFail*ED;
+  if(lethal&&lethalDmg>rollDmg){su+=critHits*pFail;} else {su+=critHits*normalW*pFail;mo+=critHits*critW;}
+  const dmg=(su+mo)*ED;
+  let kills=0;
+  if(tgt.type==='inf'){
+    const Dk=w.variable?Math.round(w.avgD):w.flatD;
+    const ppk=Math.max(1,Math.ceil(tgt.W/Dk));
+    kills=su/ppk + ((w.flatD&&w.flatD>=tgt.W)?mo:mo*Math.min(1,(w.flatD||ED)/tgt.W));
+  }
+  return {dmg,kills};
+}
+function crushValue(tgt){
+  // Crushing Charge: on a Charge move, roll 1 D6 per model in this unit within Engagement Range;
+  // for each 4+, the target suffers D3 MORTAL wounds. 3 models -> 3 dice, p(4+)=0.5, D3 avg 2.
+  // Mortal wounds bypass saves and invulns entirely, so target profile is irrelevant.
+  const dice=3, pSucc=0.5, mortalsEach=2;
+  const wounds=dice*pSucc*mortalsEach;                    // 3.0 expected mortal wounds
+  if(tgt.type==='veh') return {val:wounds, raw:wounds};
+  return {val:wounds/tgt.W, raw:wounds};                  // infantry: convert to models killed
+}
+function buildOpts(ld,tgt){
+  // Mutilators have NO damage buffs beyond Dark Pacts. Audited and excluded:
+  //  - Warpstrike Champions stratagems: Portal of Spite (charge dist), Warp Flicker (advance+charge),
+  //    Warp-Tainted (objective), Empyric Dislocation & Armour of Corruption (DEFENSIVE),
+  //    Siegebreaker Strike (RANGED only) -> none change melee output.
+  //  - Devotees of Destruction: Rain of Ruin + all 3 stratagems are HAVOCS/OBLITERATORS-gated -> none apply.
+  //  - Enhancements: Tzagulla (+1 A/S/AP) needs a CHARACTER bearer; Mutilators have none -> unavailable.
+  return {warp:false,plus1w:false,cover:S.cover,bracketed:false,crit5:false,plus1ap:false,
+          plusS:0,woundRR:'none',rrh:false,devVsInf:false,pactSus:false,pactLeth:false};
+}
+function scenario(ld,tgt){
+  const ws=LOADOUTS[ld].weapons;
+  const run=(o)=>{const rows=ws.map((w,i)=>({on:S.wpn[ld][i],...calcWeapon(w,tgt,o)}));
+    return {rows,total:rows.reduce((a,r)=>a+(r.on?(tgt.type==='inf'?r.kills:r.dmg):0),0)};};
+  let r;
+  if(S.darkpact){
+    const o1=buildOpts(ld,tgt); o1.pactSus=true;  const sus=run(o1);
+    const o2=buildOpts(ld,tgt); o2.pactLeth=true; const leth=run(o2);
+    r = leth.total>sus.total ? leth : sus;
+    r.mode='Dark Pact: '+(leth.total>sus.total?'LETHAL HITS':'SUSTAINED 1');
+  } else {
+    r=run(buildOpts(ld,tgt));
+    r.mode='no Dark Pact';
+  }
+  if(S.charged){ const cv=crushValue(tgt); r.crushVal=cv.val; r.crushRaw=cv.raw; r.total+=cv.val; }
+  return r;
+}
+const fmt=v=>v.toFixed(1);
+function metricCell(val,tgt){
+  if(tgt.type==='inf'){const c=Math.min(val,tgt.models);return `${fmt(c)}${val>tgt.models+0.05?'<span class="tag">+ overkill</span>':''}`;}
+  return `${fmt(val)}${val>=tgt.W?'<span class="tag" style="color:var(--best)">ONE-ROUNDS</span>':''}`;
+}
+function render(){
+  const tgt=TARGETS.find(t=>t.key===S.target);
+  document.getElementById('tgt-name').textContent=tgt.name+' ('+tgt.stat+')';
+  document.getElementById('tabs').innerHTML=TARGETS.map(t=>`<div class="tab ${t.key===S.target?'active':''}" data-tab="${t.key}"><div class="t-name">${t.name}</div><div class="t-stat">${t.stat}</div></div>`).join('');
+  document.getElementById('dnote').textContent = tgt.type==='inf'
+    ? 'INFANTRY target: numbers are MODELS KILLED out of '+tgt.models+' — overkill is wasted, so a high-Damage profile is punished against low-Wound models.'
+    : 'VEHICLE target: numbers are WOUNDS DEALT against W'+tgt.W+'. No overkill cap, so raw damage per attack is what matters.';
+  const keys=Object.keys(LOADOUTS);
+  const R={}; keys.forEach(k=>R[k]=scenario(k,tgt));
+  const maxT=Math.max(...keys.map(k=>R[k].total)), unit=tgt.type==='inf'?'killed / '+tgt.models:'wounds';
+  const card=(ld,sc)=>{const cls='v'+ld.toLowerCase();const win=Math.abs(sc.total-maxT)<0.001&&maxT>0;const disp=tgt.type==='inf'?Math.min(sc.total,tgt.models):sc.total;
+    return `<div class="scard ${cls} ${win?'winner':''}"><span class="vchip">${LOADOUTS[ld].desc}</span><div class="pstat">${LOADOUTS[ld].sub}</div>
+      <div class="big">${fmt(disp)}</div><div class="unit">${unit}${tgt.type==='inf'&&sc.total>tgt.models+0.05?' · overkill':''}</div>
+      <div class="mode">${sc.mode}</div><div class="meter"><i style="width:${maxT>0?Math.min(100,sc.total/maxT*100):0}%"></i></div></div>`;};
+  document.getElementById('summary').innerHTML=keys.map(k=>card(k,R[k])).join('');
+  const bd=(ldKey,sc)=>{const ld=LOADOUTS[ldKey];let rows='';
+    for(let i=0;i<ld.weapons.length;i++){const on=S.wpn[ldKey][i];const v=tgt.type==='inf'?sc.rows[i].kills:sc.rows[i].dmg;
+      rows+=`<tr class="${on?'':'woff'}"><td class="l"><span class="wbox ${on?'on':''}" data-wpn="${ldKey}" data-i="${i}"></span>${ld.weapons[i].name}</td><td class="num">${metricCell(v,tgt)}</td></tr>`;}
+    if(sc.crushVal!=null) rows+=`<tr><td class="l" style="color:var(--accent)">⬡ Crushing Charge<span class="tag">3D6 · 4+ → D3 mortal · ${fmt(sc.crushRaw)} mortal wounds</span></td><td class="num">${fmt(sc.crushVal)}</td></tr>`;
+    rows+=`<tr class="total"><td class="l">All attacks</td><td class="num">${metricCell(sc.total,tgt)}</td></tr>`;
+    const levers=(BUILD_LEVERS[ldKey]||[]).map(lv=>{const on=!!S[lv.t];
+      return `<span class="lever ${on?'on':''}" data-lever="${lv.t}" data-build="${ldKey}" title="${lv.title}"><i class="lvbox"></i><span class="lvtxt">${lv.label}<small>${lv.sub}</small></span></span>`;}).join('');
+    return `<div class="panel bd"><div class="bd-title"><span class="v v${ldKey.toLowerCase()}">Build ${ldKey}</span><span class="vd">${ld.desc} · ${ld.sub}</span></div>
+      ${levers?`<div class="levers">${levers}</div>`:''}
+      <div class="bd-hint">one profile per build — these three are mutually exclusive, never summed</div>
+      <table><thead><tr><th class="l">Weapon</th><th>${tgt.type==='inf'?'Killed':'Wounds'}</th></tr></thead><tbody>${rows}</tbody></table></div>`;};
+  document.getElementById('breakdown').innerHTML=keys.map(k=>bd(k,R[k])).join('');
+  document.querySelectorAll('.tog').forEach(el=>el.classList.toggle('on',!!S[el.dataset.t]));
+}
+document.addEventListener('click',e=>{
+  const wb=e.target.closest('.wbox'); if(wb){S.wpn[wb.dataset.wpn][+wb.dataset.i]=!S.wpn[wb.dataset.wpn][+wb.dataset.i];render();return;}
+  const lev=e.target.closest('.lever'); if(lev){S[lev.dataset.lever]=!S[lev.dataset.lever]; render();return;}
+  const tog=e.target.closest('.tog'); if(tog){S[tog.dataset.t]=!S[tog.dataset.t];render();return;}
+  const tab=e.target.closest('.tab'); if(tab){S.target=tab.dataset.tab;render();return;}
+});
+render();
+</script>
+</body>
+</html>
