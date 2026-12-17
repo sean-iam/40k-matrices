@@ -84,6 +84,10 @@ const EVALS = [
     tags:[['t-melee','Melee'],['t-faction','Chaos Space Marines']],
     matchup:'Clawed sweeps · Rending strikes · Thunderous blows — 3 models, 165pts, Warpstrike Champions',
     desc:'One weapon, three mutually exclusive profiles — which to swing per target. Dark Pact auto-picks Lethal vs Sustained; Crushing Charge adds 3 flat mortal wounds. Includes a W1 light-screen column, because that is the job.' },
+  { file:'hellions-kill-odds.html', name:'Hellions Kill Odds', glow:'rgba(84,214,160,0.45)',
+    tags:[['t-melee','Melee'],['t-faction','Drukhari']],
+    matchup:"5 or 10 Hellions · Reaper's Wager + Exhibition of Slaughter · MFM v1.7",
+    desc:'Exact odds of wiping a Marine, Possessed or Terminator brick, a Rhino or a Knight in one turn: pods, charge, fight. Empower, wager state, Lethal strat and Archdisruptor Darts all toggleable, with the pre-v1.7 figure on every card.' },
 ];
 document.getElementById('count').textContent = EVALS.length + ' comparison' + (EVALS.length>1?'s':'') + ' available';
 document.getElementById('grid').innerHTML = EVALS.map(e=>`

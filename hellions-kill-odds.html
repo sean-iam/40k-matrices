@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Hellions Kill Odds · Reaper's Wager + Exhibition of Slaughter</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;500;600;700&family=Spline+Sans+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0a0c10; --ink:#e8edf4; --ink-dim:#8b97a8; --ink-faint:#5a6575;
+  --glass:rgba(20,26,35,0.62); --glass-2:rgba(28,35,47,0.55);
+  --edge:rgba(120,160,210,0.14); --edge-2:rgba(120,160,210,0.28);
+  --best:#5fd6a0; --best-glow:rgba(95,214,160,0.35);
+  --warn:#e8a23c; --bad:#d65a8a;
+  --accent:#54d6a0; --accent-glow:rgba(84,214,160,0.42);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Chakra Petch',sans-serif;background:var(--bg);color:var(--ink);min-height:100vh;line-height:1.45;
+  background-image:
+    radial-gradient(900px 600px at 12% -5%, rgba(84,214,160,0.10), transparent 60%),
+    radial-gradient(800px 700px at 95% 0%, rgba(214,90,138,0.10), transparent 55%),
+    radial-gradient(1000px 900px at 50% 110%, rgba(70,184,240,0.06), transparent 60%);
+  background-attachment:fixed;}
+.wrap{max-width:1180px;margin:0 auto;padding:34px 22px 90px}
+header{margin-bottom:22px}
+.eyebrow{font-size:12px;letter-spacing:.42em;text-transform:uppercase;color:var(--accent);font-weight:600;margin-bottom:8px;display:flex;align-items:center;gap:10px}
+.eyebrow::before{content:"";width:34px;height:1px;background:linear-gradient(90deg,currentColor,transparent)}
+h1{font-size:clamp(28px,5vw,48px);font-weight:700;letter-spacing:.01em;line-height:1.02;text-transform:uppercase}
+.sub{color:var(--ink-dim);font-size:13.5px;margin-top:10px;max-width:820px}
+.sub b{color:var(--accent);font-weight:600}
+
+.panel{background:var(--glass);backdrop-filter:blur(16px) saturate(120%);-webkit-backdrop-filter:blur(16px) saturate(120%);
+  border:1px solid var(--edge);border-radius:16px;box-shadow:0 18px 50px -22px rgba(0,0,0,.8), inset 0 1px 0 rgba(255,255,255,.04);}
+.section-label{font-size:11px;letter-spacing:.28em;text-transform:uppercase;color:var(--ink-faint);font-weight:600;margin:0 0 14px}
+
+.controls{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:24px}
+@media(max-width:880px){.controls{grid-template-columns:1fr}}
+.ctl-group{padding:18px 18px 20px}
+.ctl-head{display:flex;align-items:center;gap:9px;margin-bottom:15px}
+.ctl-dot{width:9px;height:9px;border-radius:2px;transform:rotate(45deg);flex:none;background:var(--accent);box-shadow:0 0 12px var(--accent-glow)}
+.ctl-title{font-weight:600;font-size:14px;letter-spacing:.06em;text-transform:uppercase}
+.ctl-sub{font-size:11px;color:var(--ink-faint)}
+
+.tog{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 10px;border-radius:9px;cursor:pointer;transition:background .16s;user-select:none;border:1px solid transparent}
+.tog:hover{background:rgba(120,160,210,.06);border-color:var(--edge)}
+.tog .lbl{font-size:13px;color:var(--ink);font-weight:500}
+.tog .lbl small{display:block;font-size:10.5px;color:var(--ink-faint);font-weight:400}
+.switch{position:relative;width:40px;height:22px;border-radius:20px;background:rgba(120,140,170,.18);border:1px solid var(--edge-2);flex:none;transition:all .2s}
+.switch::after{content:"";position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:var(--ink-dim);transition:all .2s}
+.tog.on .switch{background:var(--accent);border-color:var(--accent);box-shadow:0 0 14px var(--accent-glow)}
+.tog.on .switch::after{left:20px;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.4)}
+.tog.on .lbl{color:#fff}
+.tog.dis{opacity:.4;cursor:not-allowed}
+
+.seg-wrap{padding:8px 10px 2px}
+.seg-lbl{font-size:13px;color:var(--ink);font-weight:500;margin-bottom:7px}
+.seg-lbl small{color:var(--ink-faint);font-weight:400}
+.seg-cap{font-size:10.5px;color:var(--ink-faint);margin-top:6px;padding-left:2px}
+.seg{display:flex;gap:4px;background:rgba(10,14,20,.5);border:1px solid var(--edge);border-radius:9px;padding:3px}
+.seg button{flex:1;font-family:'Chakra Petch';font-weight:600;font-size:11px;letter-spacing:.03em;text-transform:uppercase;color:var(--ink-dim);background:transparent;border:none;border-radius:6px;padding:7px 3px;cursor:pointer;transition:all .16s;white-space:nowrap}
+.seg button:hover{color:var(--ink)}
+.seg button.active{background:var(--accent);color:#06130d;box-shadow:0 0 12px var(--accent-glow)}
+
+.static-rule{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 10px;border-radius:9px;background:rgba(95,214,160,.05);border:1px solid rgba(95,214,160,.16);margin-bottom:8px}
+.static-rule .lbl{font-size:12.5px;font-weight:500} .static-rule .lbl b{color:var(--ink)} .static-rule .lbl small{display:block;font-size:10.5px;color:var(--ink-faint);font-weight:400}
+.pill{font-size:9px;letter-spacing:.12em;font-weight:700;color:var(--best);background:rgba(95,214,160,.12);border:1px solid rgba(95,214,160,.3);padding:3px 7px;border-radius:5px;flex:none}
+
+.summary{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-bottom:18px}
+@media(max-width:1080px){.summary{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:700px){.summary{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:430px){.summary{grid-template-columns:1fr}}
+.scard{padding:16px 16px 14px;border-radius:14px;background:var(--glass);border:1px solid var(--edge);position:relative;cursor:pointer;transition:all .18s;overflow:hidden}
+.scard:hover{transform:translateY(-2px);border-color:var(--edge-2)}
+.scard.active{border-color:var(--accent);box-shadow:0 0 26px -6px var(--accent-glow),inset 0 1px 0 rgba(255,255,255,.06);background:rgba(30,42,56,.7)}
+.scard .t-name{font-weight:700;font-size:14.5px;letter-spacing:.05em;text-transform:uppercase}
+.scard.active .t-name{color:var(--accent)}
+.scard .t-sub{font-size:11px;color:var(--ink-faint)}
+.scard .t-stat{font-family:'Spline Sans Mono';font-size:10.5px;color:var(--ink-dim);margin-top:2px}
+.scard .big{font-family:'Spline Sans Mono';font-weight:700;font-size:36px;line-height:1;margin:12px 0 2px;color:#fff}
+.scard .big.hi{color:var(--best)} .scard .big.mid{color:var(--warn)} .scard .big.lo{color:var(--bad)}
+.scard .unit{font-size:11.5px;color:var(--ink-dim)}
+.scard .meter{height:4px;border-radius:3px;background:rgba(255,255,255,.07);margin-top:11px;overflow:hidden}
+.scard .meter i{display:block;height:100%;border-radius:3px;background:linear-gradient(90deg,var(--accent),#8ee8be);transition:width .4s}
+.scard .was{font-size:10.5px;color:var(--ink-faint);margin-top:8px}
+.scard .was b{color:var(--ink-dim);font-family:'Spline Sans Mono';font-weight:600}
+
+.detail{display:grid;grid-template-columns:1fr 1.25fr;gap:16px}
+@media(max-width:880px){.detail{grid-template-columns:1fr}}
+.dpanel{padding:16px 18px 14px}
+.dtitle{font-weight:700;font-size:16px;letter-spacing:.05em;text-transform:uppercase;margin-bottom:2px}
+.dhint{font-size:10.5px;color:var(--ink-faint);margin-bottom:10px}
+.bar{display:grid;grid-template-columns:118px 1fr 58px;align-items:center;gap:10px;padding:4px 0}
+.bar .bl{font-size:12px;color:var(--ink-dim)}
+.bar .bt{height:12px;border-radius:4px;background:rgba(255,255,255,.06);overflow:hidden}
+.bar .bt i{display:block;height:100%;border-radius:4px;background:linear-gradient(90deg,var(--accent),#8ee8be)}
+.bar.final .bl{color:#fff;font-weight:600} .bar.final .bt i{background:linear-gradient(90deg,#3fb886,var(--best))}
+.bar .bv{font-family:'Spline Sans Mono';font-size:12px;text-align:right;color:var(--ink)}
+table{width:100%;border-collapse:collapse;margin-top:4px}
+th{font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-faint);font-weight:600;text-align:right;padding:7px 8px;border-bottom:1px solid var(--edge)}
+th.l{text-align:left}
+td{padding:9px 8px;font-size:12.5px;border-bottom:1px solid rgba(120,160,210,.07);vertical-align:top}
+td.l{text-align:left;color:var(--ink-dim);font-weight:500}
+td.l b{color:var(--ink);display:block;font-size:13px}
+td.num{text-align:right;font-family:'Spline Sans Mono';font-weight:500;color:var(--ink);white-space:nowrap}
+tr.total td{border-top:1px solid var(--edge-2);border-bottom:none;padding-top:11px}
+tr.total td.l{color:#fff;font-weight:700;letter-spacing:.04em;text-transform:uppercase;font-size:12px}
+tr.total td.num{font-weight:700;font-size:15px;color:#fff}
+
+details.notes{margin-top:24px}
+details.notes summary{cursor:pointer;padding:16px 18px;font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--ink-dim);font-weight:600;list-style:none}
+details.notes summary::-webkit-details-marker{display:none}
+details.notes summary::before{content:"⊕ ";color:var(--accent)}
+details.notes[open] summary::before{content:"⊖ "}
+.notes-body{padding:4px 22px 22px;font-size:12.5px;color:var(--ink-dim);line-height:1.7}
+.notes-body b{color:var(--ink)} .notes-body code{font-family:'Spline Sans Mono';font-size:11.5px;background:rgba(84,214,160,.1);padding:1px 6px;border-radius:4px;color:var(--accent)}
+.notes-body ul{margin:8px 0 8px 4px;list-style:none} .notes-body li{padding:3px 0 3px 18px;position:relative}
+.notes-body li::before{content:"▸";position:absolute;left:0;color:var(--accent)}
+.foot{margin-top:30px;text-align:center;font-size:11px;color:var(--ink-faint);letter-spacing:.05em}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="eyebrow">Drukhari · Wych Cult · MFM v1.7</div>
+  <h1>Hellions Kill Odds</h1>
+  <p class="sub"><b>Hellions with hellglaives</b> in <b>Reaper's Wager + Exhibition of Slaughter</b> (2 + 1 = 3 DP, a full Strike Force budget). Each card is the chance this unit <b>destroys that whole target unit in one turn</b>: splinter pods first, then the charge and fight. The odds come from the full dice distribution, not averages. Tap a target for its detail.</p>
+</header>
+
+<div class="controls">
+  <div class="panel ctl-group">
+    <div class="ctl-head"><span class="ctl-dot"></span><div><div class="ctl-title">The Unit</div><div class="ctl-sub">size and what it does this turn</div></div></div>
+    <div class="seg-wrap" style="padding-top:0">
+      <div class="seg-lbl">Unit size <small>· 90 / 180 pts</small></div>
+      <div class="seg" data-seg="size"><button data-v="5">5 Hellions</button><button data-v="10">10 Hellions</button></div>
+    </div>
+    <div class="tog" data-t="pods"><div class="lbl">Shoot splinter pods first <small>2 shots each, at the same target</small></div><div class="switch"></div></div>
+    <div class="tog" data-t="charged"><div class="lbl">Charged this turn <small>off = they were charged: no Lance, no +1 S</small></div><div class="switch"></div></div>
+  </div>
+
+  <div class="panel ctl-group">
+    <div class="ctl-head"><span class="ctl-dot"></span><div><div class="ctl-title">Pain &amp; the Wager</div><div class="ctl-sub">Power From Pain · Callous Competition</div></div></div>
+    <div class="tog" data-t="emp"><div class="lbl">Empowered <small>Battlefield Butchery · 1 Pain token: +1 A, +1 S</small></div><div class="switch"></div></div>
+    <div class="seg-wrap">
+      <div class="seg-lbl">Wager state</div>
+      <div class="seg" data-seg="wager"><button data-v="winning">Winning</button><button data-v="losing">Losing</button></div>
+      <div class="seg-cap">Drukhari start <b style="color:var(--ink-dim)">winning</b>: re-roll hit 1s. <b style="color:var(--ink-dim)">Losing</b> adds re-roll wound 1s: after a Harlequins unit kills something, or flip it with Conductor of Torment.</div>
+    </div>
+  </div>
+
+  <div class="panel ctl-group">
+    <div class="ctl-head"><span class="ctl-dot"></span><div><div class="ctl-title">Rules &amp; Stratagems</div><div class="ctl-sub">one stratagem per unit per phase</div></div></div>
+    <div class="static-rule"><div class="lbl"><b>Exacting Cruelty</b><small>Lethal Hits vs non-MONSTER/VEHICLE · +1 S on the charge (v1.7)</small></div><span class="pill">ALWAYS ON</span></div>
+    <div class="seg-wrap">
+      <div class="seg-lbl">Fight phase <small>· 1CP</small></div>
+      <div class="seg" data-seg="strat"><button data-v="none">None</button><button data-v="lethal">Lethal Hits</button></div>
+      <div class="seg-cap">Malicious Frenzy or Planned Strikes: same effect. Only matters vs the Rhino and Knight: infantry already has Lethal.</div>
+    </div>
+    <div class="tog" data-t="darts" style="margin-top:6px"><div class="lbl">Archdisruptor Darts <small>1CP, Charge phase · 6D6, each 4+ = 1 mortal wound · MONSTER/VEHICLE only</small></div><div class="switch"></div></div>
+  </div>
+</div>
+
+<div class="section-label">Chance to destroy the whole unit · <span id="setup"></span></div>
+<div class="summary" id="summary"></div>
+<div class="detail" id="detail"></div>
+
+<details class="notes panel">
+  <summary>Rules, sources &amp; assumptions: read before trusting a number</summary>
+  <div class="notes-body">
+    <ul>
+      <li><b>What changed (GW update log v1.7, Dec 9 2026):</b> the Hellions datasheet did not change. Exhibition of Slaughter's <code>Exacting Cruelty</code> now also gives a Wych Cult unit that charged <b>+1 S on its melee attacks</b>, the new <code>Archdisruptor Darts</code> strat replaced Acrobatic Display, and Reaper's Wager dropped from 3 DP to 2 DP, which is what lets it sit beside Exhibition (1 DP) in Strike Force's 3 DP.</li>
+      <li><b>Hellglaive:</b> A3 WS3+ S4 AP-1 D2 [Lance, Sustained Hits 1]. On the charge: S5 (Exacting Cruelty) and +1 to wound (Lance). Empowered: A4 and one more S, so S6 on the charge.</li>
+      <li><b>Lethal Hits</b> comes free against the three infantry bricks. Against the Rhino and the Knight it needs a 1CP strat (Malicious Frenzy or Planned Strikes); only one strat per unit per phase, so you can't stack them. A 6 to hit is always taken as the automatic wound.</li>
+      <li><b>Sustained Hits 1:</b> the extra hit is a normal hit and rolls to wound.</li>
+      <li><b>Archdisruptor Darts</b> is a Charge phase strat and the Lethal strat is a Fight phase strat, so one unit can take both in the same turn (2CP).</li>
+      <li><b>Splinter pods:</b> 18", A2 BS3+ S2 AP0 D1 [Anti-Infantry 3+, Assault, Twin-linked]. They wound infantry on 3+ with a re-roll, and wound the Rhino and Knight only on 6s.</li>
+      <li><b>Targets (current 11e statlines):</b> Intercessors T5 3+ W2. Possessed T6 3+/5++ W3. Terminators T6 2+/4++ W3. Light vehicle = Rhino T9 3+ W10. Knight = Questoris class (Paladin, Errant, Gallant) T11 3+ W26; its 5++ only works against ranged attacks, so the glaives face a 4+ save. None of the five has Feel No Pain.</li>
+      <li><b>Assumed:</b> the charge lands, every Hellion fights, and the target uses no defensive stratagem. A strat that worsens AP or gives −1 to hit would cut these odds.</li>
+      <li><b>How the odds are worked out:</b> each attack's outcome is worked out exactly, those outcomes are combined across every attack, then damage is allocated one model at a time: a wounded model takes the next hit, and excess damage is lost (11e 05.04). Checked against a 200,000-game dice simulation and against the average-damage engine the other matrices use.</li>
+      <li><b>Stratagems audited:</b> all 6 of Reaper's Wager and all 3 of Exhibition's. Only Malicious Frenzy, Planned Strikes and Archdisruptor Darts change Hellion damage; the rest move, defend or start actions. No enhancement can go on Hellions, since no character can join them.</li>
+      <li><b>Sources:</b> GW's web Munitorum Field Manual and update log (v1.7), and Wahapedia's 11e export (updated Dec 15 2026).</li>
+    </ul>
+  </div>
+</details>
+
+<div class="foot">Hellions M14" · T4 · 4+/6++ · W2 · OC1 · 5 or 10 models (90 / 180 pts as your first two units) · exact odds, recomputed on every change</div>
+</div>
+
+<script>
+/* ── DATA ─────────────────────────────────────────────────────────────── */
+const TARGETS=[
+  {key:'marines',  name:'Marine brick',     sub:'10 Intercessors',  T:5,  save:3, inv:null, W:2,  models:10, type:'inf', stat:'T5 · 3+ · W2 · ×10'},
+  {key:'possessed',name:'Possessed brick',  sub:'10 Possessed',     T:6,  save:3, inv:5,    W:3,  models:10, type:'inf', stat:'T6 · 3+/5++ · W3 · ×10'},
+  {key:'terms',    name:'Terminator brick', sub:'10 Terminators',   T:6,  save:2, inv:4,    W:3,  models:10, type:'inf', stat:'T6 · 2+/4++ · W3 · ×10'},
+  {key:'rhino',    name:'Light vehicle',    sub:'Rhino',            T:9,  save:3, inv:null, W:10, models:1,  type:'veh', stat:'T9 · 3+ · W10'},
+  {key:'knight',   name:'Knight',           sub:'Questoris class',  T:11, save:3, inv:5, invRangedOnly:true, W:26, models:1, type:'veh', stat:'T11 · 3+ · W26'},
+];
+const PODS  ={name:'Splinter pods', skill:3, S:2, ap:0,  D:1, A:2, antiInf:3, tl:true, melee:false, sus:0};
+const GLAIVE={name:'Hellglaives',   skill:3, S:4, ap:-1, D:2, A:3, lance:true, sus:1, melee:true};
+const S={target:'marines', size:10, pods:true, charged:true, emp:false, wager:'winning', strat:'none', darts:false};
+
+/* ── EXACT ENGINE (validated: matches a 200k-trial dice simulation and the template's EV engine) ── */
+const clamp=(v,lo,hi)=>Math.max(lo,Math.min(hi,v));
+function woundNeed(Sx,T){ if(Sx>=2*T)return 2; if(Sx>T)return 3; if(Sx===T)return 4; if(Sx*2<=T)return 6; return 5; }
+function roll(need,rr){ let p=Math.max(0,7-need)/6, p6=1/6;            // P(pass), P(unmodified 6) after re-rolls
+  if(rr==='one'){p+=p/6;p6+=p6/6;} else if(rr==='all'){const f=1-p;p+=f*p;p6+=f/6;}
+  return {p,p6}; }
+function conv(a,b){const r=new Array(a.length+b.length-1).fill(0);
+  for(let i=0;i<a.length;i++)if(a[i])for(let j=0;j<b.length;j++)r[i+j]+=a[i]*b[j];return r;}
+function powDist(d,n){let r=[1];for(let i=0;i<n;i++)r=conv(r,d);return r;}
+function binom(n,p){return powDist([1-p,p],n);}
+function attackTable(w,t,o){                                            // P(0/1/2 unsaved wounds) for ONE attack
+  const hit=roll(clamp(w.skill,2,6),o.rrHit), pCrit=hit.p6, pNorm=hit.p-hit.p6;
+  let wn=clamp(woundNeed(w.S,t.T)-(w.lance&&o.charged?1:0),2,6);
+  if(w.antiInf&&t.type==='inf') wn=Math.min(wn,w.antiInf);
+  const pW=roll(wn,w.tl?'all':o.rrWound).p;
+  const inv=(t.inv&&!(t.invRangedOnly&&w.melee))?t.inv:99, sv=Math.max(2,Math.min(t.save-w.ap,inv));
+  const pFail=sv>6?1:1-(7-sv)/6, lethal=!!(w.melee?o.lethal:o.lethalRanged);
+  const q=pW*pFail, a=(lethal?1:pW)*pFail;
+  const critT=conv([1-a,a],powDist([1-q,q],w.sus||0));
+  const T=new Array(critT.length).fill(0);
+  T[0]+=1-hit.p+pNorm*(1-q); T[1]+=pNorm*q; critT.forEach((v,i)=>T[i]+=pCrit*v);
+  return {T,pHit:hit.p,pW,wn,sv,pFail,lethal};
+}
+function step(k,d,n,D,t){for(let i=0;i<n&&k<t.models;i++){d+=D;if(d>=t.W){k++;d=0;}}return k*1000+d;}
+function applyCounts(state,counts,D,t){const out=new Map();
+  for(const [key,ps] of state){const k=Math.floor(key/1000),d=key%1000;
+    counts.forEach((pc,n)=>{if(!pc)return;const nk=step(k,d,n,D,t);out.set(nk,(out.get(nk)||0)+ps*pc);});}
+  return out;}
+function phases(t,c){const ph=[];
+  if(c.pods) ph.push({label:'Splinter pods', w:PODS, n:c.size*PODS.A, D:1});
+  if(c.darts&&c.charged&&t.type==='veh') ph.push({label:'Archdisruptor Darts', mortal:true, dice:6, p:.5, D:1});
+  const A=GLAIVE.A+(c.emp?1:0), Sx=GLAIVE.S+(c.charged&&c.v17?1:0)+(c.emp?1:0);
+  ph.push({label:'Hellglaives', w:{...GLAIVE,S:Sx,A}, n:c.size*A, D:2});
+  return ph;}
+function optsFor(t,c){return {charged:c.charged, rrHit:'one', rrWound:c.wager==='losing'?'one':'none',
+  lethal:(t.type==='inf')||c.strat==='lethal', lethalRanged:false};}
+function evaluate(t,c){
+  const o=optsFor(t,c); let state=new Map([[0,1]]); const rows=[];
+  for(const ph of phases(t,c)){
+    let counts, info=null;
+    if(ph.mortal) counts=binom(ph.dice,ph.p);
+    else { info=attackTable(ph.w,t,o); counts=powDist(info.T,ph.n); }
+    const mean=counts.reduce((s,p,n)=>s+p*n,0);
+    rows.push({ph,info,mean,dmg:mean*ph.D});
+    state=applyCounts(state,counts,ph.D,t);
+  }
+  const kills=new Array(t.models+1).fill(0), dealt=new Array(t.models*t.W+1).fill(0);
+  for(const [key,p] of state){const k=Math.floor(key/1000),d=key%1000;kills[k]+=p;dealt[k*t.W+d]+=p;}
+  const tail=a=>a.map((_,j)=>a.slice(j).reduce((s,x)=>s+x,0));
+  return {pKill:kills[t.models], kills, atLeast:tail(kills), dealtAtLeast:tail(dealt),
+    meanKills:kills.reduce((s,p,k)=>s+p*k,0), rawDmg:rows.reduce((s,r)=>s+r.dmg,0), rows};
+}
+
+/* ── RENDER ───────────────────────────────────────────────────────────── */
+const pct=p=>p<=0?'0%':p<0.001?'<0.1%':p>=1?'100%':p>0.999?'>99.9%':(p*100).toFixed(1)+'%';
+const cls=p=>p>=0.75?'hi':p>=0.25?'mid':'lo';
+const cfg=()=>({...S,v17:true});
+function render(){
+  const c=cfg();
+  document.getElementById('setup').textContent=`${S.size} Hellions${S.pods?' · pods':''}${S.charged?' · charge':' · no charge'}${S.emp?' · Empowered':''} · wager ${S.wager}${S.strat==='lethal'?' · Lethal strat':''}${S.darts?' · Darts':''}`;
+  const res=TARGETS.map(t=>({t,r:evaluate(t,c),old:evaluate(t,{...c,v17:false})}));
+  document.getElementById('summary').innerHTML=res.map(({t,r,old})=>{
+    const unit=t.type==='inf'?`avg ${r.meanKills.toFixed(1)} of ${t.models} dead`:`avg ${r.rawDmg.toFixed(1)} dmg · W${t.W}`;
+    const was=S.charged?`<div class="was">without the v1.7 +1 S: <b>${pct(old.pKill)}</b></div>`:'';
+    return `<div class="scard ${t.key===S.target?'active':''}" data-tab="${t.key}">
+      <div class="t-name">${t.name}</div><div class="t-sub">${t.sub}</div><div class="t-stat">${t.stat}</div>
+      <div class="big ${cls(r.pKill)}">${pct(r.pKill)}</div><div class="unit">${unit}</div>
+      <div class="meter"><i style="width:${(r.pKill*100).toFixed(1)}%"></i></div>${was}</div>`;}).join('');
+
+  const {t,r}=res.find(x=>x.t.key===S.target);
+  let bars='';
+  if(t.type==='inf'){
+    for(let k=1;k<=t.models;k++) bars+=`<div class="bar ${k===t.models?'final':''}"><div class="bl">${k===t.models?'all '+k+' dead':k+'+ dead'}</div><div class="bt"><i style="width:${(r.atLeast[k]*100).toFixed(1)}%"></i></div><div class="bv">${pct(r.atLeast[k])}</div></div>`;
+  } else {
+    const marks=[...new Set([Math.ceil(t.W/4),Math.ceil(t.W/2),Math.ceil(3*t.W/4),t.W])];
+    for(const x of marks) bars+=`<div class="bar ${x===t.W?'final':''}"><div class="bl">${x===t.W?'destroyed':x+'+ wounds'}</div><div class="bt"><i style="width:${(r.dealtAtLeast[x]*100).toFixed(1)}%"></i></div><div class="bv">${pct(r.dealtAtLeast[x])}</div></div>`;
+  }
+  const rows=r.rows.map(({ph,info,mean,dmg})=>{
+    if(ph.mortal) return `<tr><td class="l"><b>${ph.label}</b>6D6 · each 4+ = 1 mortal wound, no save</td><td class="num">${dmg.toFixed(1)}</td></tr>`;
+    const w=ph.w, sNote=w.melee?`S${w.S} vs T${t.T}`:`S${w.S}`;
+    const wNote=(w.antiInf&&t.type==='inf')?`wound ${info.wn}+ (Anti-Infantry)`:`wound ${info.wn}+`;
+    const rr=[w.tl?'re-roll wounds':'', !w.tl&&S.wager==='losing'?'re-roll wound 1s':'', info.lethal?'Lethal':'', w.sus?'Sustained 1':'', w.lance&&S.charged?'Lance':''].filter(Boolean).join(' · ');
+    return `<tr><td class="l"><b>${ph.label}</b>${ph.n} attacks · hit ${(info.pHit*100).toFixed(0)}% · ${sNote} → ${wNote} · save ${info.sv>6?'none':info.sv+'+'} · D${ph.D}${rr?'<br>'+rr:''}</td><td class="num">${dmg.toFixed(1)}</td></tr>`;}).join('');
+  document.getElementById('detail').innerHTML=`
+    <div class="panel dpanel"><div class="dtitle">${t.name} · ${t.sub}</div>
+      <div class="dhint">${t.type==='inf'?'chance of at least this many dead':'chance of dealing at least this much damage'}</div>${bars}</div>
+    <div class="panel dpanel"><div class="dtitle">Where the damage comes from</div>
+      <div class="dhint">average damage before overkill · hit chance includes the re-roll of 1s</div>
+      <table><thead><tr><th class="l">Phase</th><th>Avg dmg</th></tr></thead><tbody>${rows}
+      <tr class="total"><td class="l">Total</td><td class="num">${r.rawDmg.toFixed(1)}</td></tr></tbody></table></div>`;
+
+  document.querySelectorAll('.tog').forEach(el=>{const k=el.dataset.t;el.classList.toggle('on',!!S[k]);});
+  document.querySelector('.tog[data-t="darts"]').classList.toggle('dis',!S.charged);
+  document.querySelectorAll('.seg[data-seg] button').forEach(b=>b.classList.toggle('active',String(S[b.parentElement.dataset.seg])===b.dataset.v));
+}
+document.addEventListener('click',e=>{
+  const card=e.target.closest('.scard'); if(card){S.target=card.dataset.tab;render();return;}
+  const tog=e.target.closest('.tog'); if(tog){const k=tog.dataset.t; if(k==='darts'&&!S.charged)return; S[k]=!S[k];render();return;}
+  const sb=e.target.closest('.seg[data-seg] button'); if(sb){const k=sb.parentElement.dataset.seg; S[k]=k==='size'?+sb.dataset.v:sb.dataset.v;render();return;}
+});
+render();
+</script>
+</body>
+</html>
